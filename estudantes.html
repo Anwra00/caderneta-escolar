@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Estudantes{% endblock %}
+{% block conteudo %}
+<div class="topo"><div><h1>Estudantes</h1><p>Cadastre quem faz parte da turma e veja a situação de cada um.</p></div></div>
+<div class="grade">
+  <section class="cartao c5">
+    <h2>Novo estudante</h2>
+    <p class="sub">Use nomes fictícios durante os testes.</p>
+    <form class="formulario" method="post">
+      <label>Nome completo <input name="nome" required placeholder="Ex.: Maria Souza"></label>
+      <label>Matrícula <input name="matricula" required placeholder="Ex.: 2026011"></label>
+      <label>Turma <input name="turma" required placeholder="Ex.: 2º DS - A"></label>
+      <button class="botao" type="submit">Cadastrar estudante</button>
+    </form>
+  </section>
+  <section class="cartao c7">
+    <h2>Turma cadastrada</h2>
+    <p class="sub">{{ lista|length }} estudante{{ 's' if lista|length != 1 }}.</p>
+    {% if lista %}
+    <div class="rolagem"><table>
+      <thead><tr><th>Nome</th><th>Matrícula</th><th class="num">Média</th><th class="num">Freq.</th><th>Situação</th><th></th></tr></thead>
+      <tbody>
+      {% for e in lista %}
+        <tr>
+          <td><a href="{{ url_for('estudante', estudante_id=e.id) }}">{{ e.nome }}</a><br><small style="color:var(--tinta-suave)">{{ e.turma }}</small></td>
+          <td>{{ e.matricula }}</td>
+          <td class="num">{{ e.media|num }}</td>
+          <td class="num">{{ e.freq|num(0) }}{% if e.freq is not none %}%{% endif %}</td>
+          <td><span class="etiqueta {{ e.status }}">{{ STATUS_ROTULO[e.status] }}</span></td>
+          <td>
+            <form method="post" action="{{ url_for('excluir_estudante', estudante_id=e.id) }}" onsubmit="return confirm('Remover {{ e.nome }} e todos os lançamentos?')">
+              <button class="botao perigo" type="submit">Remover</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div class="vazio"><h3>Nenhum estudante ainda</h3><p>Use o formulário ao lado para cadastrar o primeiro.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

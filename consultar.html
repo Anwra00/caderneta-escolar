@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Consultar{% endblock %}
+{% block conteudo %}
+<div class="topo">
+  <div><h1>Consultar lançamentos</h1><p>Filtre por nome, turma, disciplina ou bimestre.</p></div>
+</div>
+<div class="cartao">
+  <form class="filtros" method="get">
+    <label>Nome do estudante
+      <input name="busca" value="{{ f.busca }}" placeholder="Buscar pelo nome">
+    </label>
+    <label>Turma
+      <select name="turma">
+        <option value="">Todas</option>
+        {% for t in turmas %}<option {{ 'selected' if f.turma == t }}>{{ t }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Disciplina
+      <select name="disciplina">
+        <option value="">Todas</option>
+        {% for d in disciplinas %}<option value="{{ d.id }}" {{ 'selected' if f.disciplina == d.id }}>{{ d.nome }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Bimestre
+      <select name="bimestre">
+        <option value="">Todos</option>
+        {% for b in (1, 2, 3, 4) %}<option value="{{ b }}" {{ 'selected' if f.bimestre == b }}>{{ b }}º</option>{% endfor %}
+      </select>
+    </label>
+    <button class="botao" type="submit">Filtrar</button>
+  </form>
+
+  {% if linhas %}
+  {% include "_tabela_lancamentos.html" %}
+  <p class="dica" style="margin:14px 0 0">{{ linhas|length }} lançamento{{ 's' if linhas|length != 1 }} encontrado{{ 's' if linhas|length != 1 }}.</p>
+  {% else %}
+  <div class="vazio"><h3>Nenhum lançamento encontrado</h3><p>Ajuste os filtros ou lance novas notas.</p><a class="botao" href="{{ url_for('lancar') }}">Lançar notas</a></div>
+  {% endif %}
+</div>
+{% endblock %}

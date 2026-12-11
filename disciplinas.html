@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Disciplinas{% endblock %}
+{% block conteudo %}
+<div class="topo"><div><h1>Disciplinas e professores</h1><p>Cadastre o professor primeiro e depois ligue-o à disciplina.</p></div></div>
+<div class="grade">
+  <section class="cartao c6">
+    <h2>Novo professor</h2><p class="sub">Use dados fictícios.</p>
+    <form class="formulario" method="post">
+      <input type="hidden" name="tipo" value="professor">
+      <label>Nome <input name="nome" required placeholder="Ex.: Prof. Carlos Lima"></label>
+      <label>E-mail <input name="email" type="email" placeholder="carlos@escola.exemplo"></label>
+      <button class="botao" type="submit">Cadastrar professor</button>
+    </form>
+  </section>
+  <section class="cartao c6">
+    <h2>Nova disciplina</h2><p class="sub">&nbsp;</p>
+    <form class="formulario" method="post">
+      <input type="hidden" name="tipo" value="disciplina">
+      <label>Nome <input name="nome" required placeholder="Ex.: Geografia"></label>
+      <label>Professor responsável
+        <select name="professor_id">
+          <option value="">Ainda sem professor</option>
+          {% for p in professores %}<option value="{{ p.id }}">{{ p.nome }}</option>{% endfor %}
+        </select>
+      </label>
+      <button class="botao" type="submit">Cadastrar disciplina</button>
+    </form>
+  </section>
+  <section class="cartao c12">
+    <h2>Disciplinas cadastradas</h2>
+    {% if lista %}
+    <div class="rolagem"><table>
+      <thead><tr><th>Disciplina</th><th>Professor</th></tr></thead>
+      <tbody>{% for d in lista %}<tr><td>{{ d.nome }}</td><td>{{ d.professor or '–' }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="vazio"><p>Nenhuma disciplina ainda.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% set lista = linhas if linhas is defined else lancamentos %}
+<div class="rolagem">
+<table>
+  <thead><tr>
+    <th>Estudante</th><th>Turma</th><th>Disciplina</th><th>Bimestre</th>
+    <th class="num">Nota</th><th class="num">Presenças</th><th class="num">Frequência</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for r in lista %}
+    <tr>
+      <td><a href="{{ url_for('estudante', estudante_id=r.est_id) }}">{{ r.nome }}</a></td>
+      <td>{{ r.turma }}</td>
+      <td>{{ r.disciplina }}</td>
+      <td>{{ r.bimestre }}º</td>
+      <td class="num {{ 'nota-baixa' if r.nota < MEDIA_MINIMA else 'nota-boa' }}">{{ r.nota|num }}</td>
+      <td class="num">{{ r.presencas }}/{{ r.aulas_dadas }}</td>
+      <td class="num {{ 'nota-baixa' if r.freq is not none and r.freq < FREQUENCIA_MINIMA }}">{{ r.freq|num(0) }}{% if r.freq is not none %}%{% endif %}</td>
+      <td>
+        <form method="post" action="{{ url_for('excluir_lancamento') }}" onsubmit="return confirm('Remover este lançamento?')">
+          <input type="hidden" name="estudante_id" value="{{ r.est_id }}">
+          <input type="hidden" name="disciplina_id" value="{{ r.disc_id }}">
+          <input type="hidden" name="bimestre" value="{{ r.bimestre }}">
+          <button class="botao perigo" type="submit">Remover</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

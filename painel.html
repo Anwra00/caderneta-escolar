@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<div class="topo">
+  <div>
+    <h1>Painel da turma</h1>
+    <p>Como a turma está indo e quem precisa de uma atenção a mais.</p>
+  </div>
+  <a class="botao sol" href="{{ url_for('lancar') }}">Lançar notas</a>
+</div>
+
+<section class="numeros" aria-label="Resumo">
+  <div class="numero">
+    <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+    <div><strong>{{ total }}</strong><span>Estudantes cadastrados</span></div>
+  </div>
+  <div class="numero">
+    <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z"/></svg></div>
+    <div><strong>{{ media_geral|num }}</strong><span>Média geral</span></div>
+  </div>
+  <div class="numero">
+    <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18m-11 5 2 2 4-4"/></svg></div>
+    <div><strong>{{ freq_media|num(0) }}{% if freq_media is not none %}%{% endif %}</strong><span>Frequência média</span></div>
+  </div>
+  <div class="numero {{ 'alerta' if acompanhamento }}">
+    <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+    <div><strong>{{ acompanhamento|length }}</strong><span>Em acompanhamento</span></div>
+  </div>
+</section>
+
+{% if not tem_dados %}
+<div class="cartao vazio">
+  <h3>Ainda não há notas lançadas</h3>
+  <p>Cadastre estudantes e disciplinas e lance as primeiras notas — ou carregue dados fictícios para ver o painel funcionando.</p>
+  <form method="post" action="{{ url_for('dados_ficticios') }}">
+    <button class="botao" type="submit">Carregar dados fictícios</button>
+  </form>
+</div>
+{% else %}
+<div class="grade">
+  <section class="cartao c7">
+    <h2>Média de cada estudante</h2>
+    <p class="sub">A linha tracejada marca a média mínima ({{ MEDIA_MINIMA|num }}).</p>
+    <div id="grafico-estudantes"></div>
+    <div class="legenda">
+      <span><i style="background:var(--ok)"></i>Em dia</span>
+      <span><i style="background:var(--atencao)"></i>Atenção</span>
+      <span><i style="background:var(--prioridade)"></i>Prioridade</span>
+    </div>
+  </section>
+
+  <div class="c5" style="display:grid;gap:20px;align-content:start">
+    <section class="cartao">
+      <h2>Como as médias se distribuem</h2>
+      <p class="sub">Quantos estudantes em cada faixa.</p>
+      <div class="colunas" id="grafico-faixas"></div>
+    </section>
+    <section class="cartao">
+      <h2>Média por disciplina</h2>
+      <p class="sub">Onde a turma vai melhor e onde pior.</p>
+      <div id="grafico-disciplinas"></div>
+    </section>
+  </div>
+
+  <section class="cartao c12">
+    <h2>Acompanhamento pedagógico</h2>
+    <p class="sub">Estudantes com média abaixo de {{ MEDIA_MINIMA|num }} ou frequência abaixo de {{ FREQUENCIA_MINIMA|num(0) }}%. Prioridade = os dois critérios.</p>
+    {% if acompanhamento %}
+    <ul class="lista-acomp">
+      {% for e in acompanhamento %}
+      <li class="{{ e.status }}">
+        <div><a href="{{ url_for('estudante', estudante_id=e.id) }}">{{ e.nome }}</a><br><small style="color:var(--tinta-suave)">{{ e.turma }}</small></div>
+        <div class="motivos">
+          {% for m in e.motivos %}<span class="etiqueta {{ e.status }}">{{ m }}</span>{% endfor %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vazio">Nenhum estudante precisa de acompanhamento agora. 🎉</p>
+    {% endif %}
+  </section>
+</div>
+<script type="application/json" id="dados-painel">{{ dados|tojson }}</script>
+<script src="{{ url_for('static', filename='js/graficos.js') }}"></script>
+{% endif %}
+{% endblock %}
